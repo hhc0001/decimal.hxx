@@ -22,6 +22,8 @@ namespace _decimal {
 #define ls _less
 #define eq _equal
   
+  //const double _MagicalFuckingArcsinConstant
+  
   using istream = std::istream;
   using ostream = std::ostream;
   using i64 = long long;
@@ -43,19 +45,30 @@ namespace _decimal {
     decimale(double b, double e) : base(b), exponent(e) {shrink();}
     decimale(const decimale &b) : base(b.base), exponent(b.exponent) {}
     
+    double toDouble() const {
+      return base * std::pow(10, exponent);
+    }
     int sgn() {
       return sign(base);
     }
-    decimale abs() {
+    decimale abs() const {
       decimale res = (*this);
       res.base = std::abs(res.base);
       return res;
     }
-    decimale ceil() {
+    decimale ceil() const {
       if(exponent > 20) return (*this);
       decimale res = (*this);
       for(; gt(res.exponent, 0); res.exponent--, res.base *= 10);
       res.base = std::ceil(res.base);
+      res.shrink();
+      return res;
+    }
+    decimale floor() const {
+      if(exponent > 20) return (*this);
+      decimale res = (*this);
+      for(; gt(res.exponent, 0); res.exponent--, res.base *= 10);
+      res.base = std::floor(res.base);
       res.shrink();
       return res;
     }
@@ -84,7 +97,7 @@ namespace _decimal {
     bool operator >=(const decimale &b) const {return !operator<(b);}
     bool operator <=(const decimale &b) const {return !operator>(b);}
     
-    decimale operator +(decimale b) {
+    decimale operator +(const decimale &b) const {
       if(gt(std::abs(exponent - b.exponent), 20)) {
         if(abs() > b.abs()) return (*this);
         else return b;
@@ -104,18 +117,26 @@ namespace _decimal {
     decimale operator *(const decimale &b) const {return decimale(base * b.base, exponent + b.exponent);}
     decimale operator /(const decimale &b) const {return decimale(base / b.base, exponent - b.exponent);}
     
+    decimale pow(const decimale &b) const {
+      return decimale(std::pow(base, b.toDouble()), exponent * b.toDouble());
+    }
+    
     int operator <=>(const decimale &b) const {return operator-(b).sgn();}
     
-    std::string format(int len) {
+    std::string format(int len) const {
       if(len > 10) throw std::invalid_argument(std::string("") + "len(which is" + itos(len) + ") > 10(decimale supports only 10 digits of precision)");
-      if(exponent < 9) {return itos(i64(base * pow(10, exponent)));}
+      if(exponent < 9) {return itos(i64(base * std::pow(10, exponent)));}
       decimale tmp = exponent;
-      double mult = pow(10, len);
+      double mult = std::pow(10, len);
       int tmpb = i64(base * mult), tmpe = i64(tmp.base * mult);
       std::string pt1 = itos(tmpb), pt2 = itos(tmpe), pt3 = 'e' + itos(i64(tmp.exponent));
       pt1 = pt1.substr(0, 1) + '.' + pt1.substr(1);
       if(tmp.exponent > 1000000000) pt2 = pt2.substr(0, 1) + '.' + pt2.substr(1), pt1 = "";
     }
+    
+    // OK, let's begin the most torturing part, the math functions. I will probably make a mess.
+    
+    decimale arcsin();
   };
   istream& operator >>(istream &a, decimale &x) {
     double b = 0, e = 0;
