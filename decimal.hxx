@@ -13,7 +13,7 @@ std::string itos(long long x) {
 #ifndef _DECIMALVERSION
 #define _DECIMALVERSION v1h20260413
 namespace _decimal {
-  const double _eps = 1e-9;
+  const double _eps = 1e-9, _pi = acos(-1), _halfPi = _pi / 2;
   bool _greater(double x, double y) {return x - y > _eps;}
   bool _less(double x, double y) {return x - y < -_eps;}
   bool _equal(double x, double y) {return !_greater(x, y) && !_less(x, y);}
@@ -137,6 +137,13 @@ namespace _decimal {
     // OK, let's begin the most torturing part, the math functions. I will probably make a mess.
     
     decimale arcsin();
+    
+    decimale arccos() {
+      return decimale(_halfPi) - arcsin();
+    }
+    decimale arccosh() {
+      return decimale();
+    }
   };
   istream& operator >>(istream &a, decimale &x) {
     double b = 0, e = 0;
